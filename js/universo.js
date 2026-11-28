@@ -5,7 +5,7 @@
    ===================================================================== */
 const CORPOS = [
   { id: 'terra', nome: 'Terra', tipo: 'planeta', imagem: 'url("https://static.vecteezy.com/system/resources/previews/068/072/470/non_2x/planet-earth-view-from-outer-space-free-png.png")', riqueza: 4, gravidade: '1,0 g', recursos: 'água, oxigênio' },
-  { id: 'lua', nome: 'Lua', tipo: 'planeta', imagem: 'url("https://png.pngtree.com/png-clipart/20231204/original/pngtree-full-moon-fullmoon-photo-png-image_13764750.png")', riqueza: 3, gravidade: '0,16 g', recursos: 'hélio-3, rochas' },
+  { id: 'lua', nome: 'Lua', tipo: 'satélite natural', imagem: 'url("https://png.pngtree.com/png-clipart/20231204/original/pngtree-full-moon-fullmoon-photo-png-image_13764750.png")', riqueza: 3, gravidade: '0,16 g', recursos: 'hélio-3, rochas' },
   { id: 'marte', nome: 'Marte', tipo: 'planeta', imagem: 'url("https://png.pngtree.com/png-clipart/20240310/original/pngtree-mars-planet-space-png-image_14554078.png")', riqueza: 4, gravidade: '0,38 g', recursos: 'ferro, gelo' },
   { id: 'venus', nome: 'Vênus', tipo: 'planeta', imagem: 'url("https://static.vecteezy.com/system/resources/previews/065/984/855/non_2x/venus-planet-space-isolated-at-transparent-background-png.png")', riqueza: 3, gravidade: '0,9 g', recursos: 'enxofre' },
   { id: 'jupiter', nome: 'Júpiter', tipo: 'planeta', imagem: 'url("https://upload.wikimedia.org/wikipedia/commons/e/e1/Jupiter_%28transparent%29.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original")', riqueza: 5, gravidade: '2,5 g', recursos: 'hidrogênio' },
