@@ -96,11 +96,32 @@ function iniciarColapso() {
   E.cont = 4;
   E.timer = setInterval(() => {
     if (E.fim) return;
-    if (--E.cont > 0) { const c = $('#cont'); if (c) c.textContent = E.cont; return; }
+    E.cont--;
+    const contador = $('#cont');
+    if (contador) contador.textContent = E.cont;
+    atualizarAlertaColapso();
+    if (E.cont > 0) return;
     E.cont = 4;
     const id = E.ordem.shift();
     if (id) colapsar(id); else clearInterval(E.timer);
   }, 1000);
+}
+
+function atualizarAlertaColapso() {
+  document.querySelectorAll('#mapa .no.pre-colapso')
+    .forEach(no => no.classList.remove('pre-colapso'));
+  const proximo = E.ordem?.[0];
+  if (!proximo) return;
+
+  const no = [...document.querySelectorAll('#mapa .no')]
+    .find(elemento => elemento.dataset.id === proximo);
+  if (!no) return;
+
+  const intensidade = Math.min(1, Math.max(0, (5 - E.cont) / 4));
+  no.style.setProperty('--intensidade-colapso', intensidade);
+  no.style.setProperty('--saturacao-colapso', 1 + intensidade * 6);
+  no.style.setProperty('--brilho-colapso', `${intensidade * 18}px`);
+  no.classList.add('pre-colapso');
 }
 
 function colapsar(id) {
@@ -377,6 +398,7 @@ function desenhar() {
       </foreignObject></g></g></g>`;
   }
   $('#mapa').innerHTML = s;
+  atualizarAlertaColapso();
 }
 
 /* ---------- eventos ---------- */
