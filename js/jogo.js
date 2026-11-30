@@ -14,27 +14,12 @@ const MISSOES = [
   { id: 3, titulo: 'Setor Colapsando', desc: 'Um buraco negro devora o setor. Chegue à Estação Vega antes que as rotas sumam.', inicio: 'lua', destino: 'vega' },
 ];
 
-const E = { concluidas: {}, historicoTelas: [] }; 
+const E = { concluidas: {} };
 const $ = s => document.querySelector(s);
 
 /* ---------- NAVEGAÇÃO ---------- */
-function mostrar(tela, salvar = true) {
-  const telaAtiva = document.querySelector('.tela.ativa');
-  if (salvar && telaAtiva && telaAtiva.id !== tela) {
-    E.historicoTelas.push(telaAtiva.id);
-  }
+function mostrar(tela) {
   document.querySelectorAll('.tela').forEach(s => s.classList.toggle('ativa', s.id === tela));
-}
-
-function voltar() {
-  if (E.historicoTelas.length > 0) {
-    const anterior = E.historicoTelas.pop();
-    mostrar(anterior, false);
-  } else {
-    // Se não tiver histórico, vai para o início e limpa a pilha
-    E.historicoTelas = [];
-    mostrar('tela-inicio', false);
-  }
 }
 
 const combMax = () => 40 + 25 * E.nave.c;
@@ -47,15 +32,27 @@ const sorteia = l => l[rnd(0, l.length - 1)];
 
 /* ---------- menus ---------- */
 function montarMenu() {
-  $('#lista-missoes').innerHTML = MISSOES.map(m => `<div class="card"><h3>missão ${m.id}</h3>
-    <div class="texto"><b>${m.titulo}</b><br><br>${m.desc}</div>
-    <div>concluído: ${E.concluidas[m.id] ? 'sim' : 'não'} <button class="btn" data-missao="${m.id}">ir</button></div></div>`).join('');
-  $('#lista-naves').innerHTML = NAVES.map(n => `<div class="card" data-nave="${n.id}">
+  const missaoAtual = MISSOES.find(m => !E.concluidas[m.id]);
+  E.missao = missaoAtual || null;
+  E.nave = null;
+  $('#lista-missoes').innerHTML = MISSOES.map(m => {
+    const concluida = Boolean(E.concluidas[m.id]);
+    const atual = m.id === missaoAtual?.id;
+    const status = concluida ? 'concluída' : atual ? 'disponível' : 'bloqueada';
+    return `<article class="card missao-card ${concluida ? 'concluida' : atual ? 'atual' : 'bloqueada'}"
+        ${atual ? 'aria-current="step"' : ''}>
+      <h3>missão ${m.id}</h3>
+      <div class="texto"><b>${m.titulo}</b><br><br>${m.desc}</div>
+      <div class="status-missao"><span>${status}</span><span class="marca-missao" aria-hidden="true">${concluida ? '✓' : ''}</span></div>
+    </article>`;
+  }).join('');
+  $('#lista-naves').innerHTML = NAVES.map(n => `<div class="card nave-card ${missaoAtual ? '' : 'bloqueada'}" data-nave="${n.id}">
     <div class="icone nave-visual" role="img" aria-label="${n.nome}" style='background-image: ${n.imagem};'></div><h3>${n.nome}</h3>
     ${[['combustível', 'c'], ['carga', 'k'], ['velocidade', 'v']].map(([r, k]) =>
       `<div>${r} <span class="pontos">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n[k] ? 'on' : ''}"></i>`).join('')}</span></div>`).join('')}
-    <button class="btn" data-sel="${n.id}">selecionar</button></div>`).join('');
-  $('#btn-comecar').disabled = true; E.nave = null;
+    <button class="btn" data-sel="${n.id}" aria-pressed="false" ${missaoAtual ? '' : 'disabled'}>selecionar</button></div>`).join('');
+  $('#btn-comecar').disabled = true;
+  $('#btn-comecar').textContent = missaoAtual ? 'seguir missão' : 'todas as missões concluídas';
 }
 
 /* ---------- partida ---------- */
@@ -198,8 +195,13 @@ function checarPresa() {
 function fim(ok, texto) {
   E.fim = true; clearInterval(E.timer); E.viajando = false;
   if (ok) E.concluidas[E.missao.id] = true;
+  if (ok && MISSOES.every(m => E.concluidas[m.id])) {
+    clearInterval(E.logTimer);
+    mostrar('tela-final');
+    return;
+  }
   $('#fim').className = 'fim ' + (ok ? 'ganhou' : 'perdeu');
-  $('#fim').innerHTML = `<h2>${ok ? 'missão concluída' : 'game over'}</h2><p>${texto}</p><button class="btn" id="btn-menu">voltar ao menu</button>`;
+  $('#fim').innerHTML = `<h2>${ok ? 'missão concluída' : 'game over'}</h2><p>${texto}</p><button class="btn" id="btn-menu">voltar à seleção</button>`;
   desenhar(); atualizarPaineis();
 }
 
@@ -405,26 +407,24 @@ function desenhar() {
 document.addEventListener('click', ev => {
   const q = s => ev.target.closest(s);
   
-  // BOTÃO GLOBAL DE FECHAR (VOLTAR)
-  if (q('#btn-fechar')) {
-    voltar();
+  if (q('#btn-iniciar')) mostrar('tela-introducao');
+  else if (q('#btn-continuar')) { montarMenu(); mostrar('tela-selecao'); }
+  else if (q('#btn-final-inicio')) {
+    E.concluidas = {};
+    mostrar('tela-inicio');
   }
-  else if (q('#btn-iniciar')) { montarMenu(); mostrar('tela-missoes'); }
-  else if (q('[data-missao]')) { E.missao = MISSOES.find(m => m.id == q('[data-missao]').dataset.missao); mostrar('tela-naves'); }
   else if (q('[data-sel]')) {
     const n = NAVES.find(x => x.id === q('[data-sel]').dataset.sel);
     E.nave = { ...n, fator: 1 + (n.v - 3) * 0.12 };
     document.querySelectorAll('[data-nave]').forEach(c => c.classList.toggle('sel', c.dataset.nave === n.id));
+    document.querySelectorAll('[data-sel]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sel === n.id)));
     $('#btn-comecar').disabled = false;
   }
   else if (q('#btn-comecar')) iniciarJogo();
   else if (q('[data-acao]')) acao(q('[data-acao]').dataset.acao);
   else if (q('#mapa .no')) viajar(q('#mapa .no').dataset.id);
   else if (q('#btn-menu')) { 
-    // Botão "voltar ao menu" do game over
-    const m = E.missao; 
-    montarMenu(); 
-    E.missao = m; 
-    mostrar('tela-missoes'); 
+    montarMenu();
+    mostrar('tela-selecao');
   }
 });

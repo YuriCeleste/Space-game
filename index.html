@@ -7,33 +7,48 @@
   <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
-
-<body>
-  <!-- Botão global de fechar/voltar ao início -->
-  <button id="btn-fechar" title="Voltar ao início">✖</button>
-
   <!-- TELA INICIAL -->
   <section id="tela-inicio" class="tela ativa">
     <h1 class="titulo-retro">SPACE<span>GAME</span></h1>
     <button class="btn-arcade" id="btn-iniciar">INICIAR</button>
   </section>
 
-
-
-   <!-- TELA DE MISSÕES -->
-  <section id="tela-missoes" class="tela">
-    <div class="painel-opcoes">
-      <h1 class="pilula">missões</h1>
-      <div class="cards" id="lista-missoes"></div>
+  <!-- TELA DE INTRODUÇÃO -->
+  <section id="tela-introducao" class="tela">
+    <div class="tela-transicao">
+      <div class="texto-transicao">
+        <h1>Uma jornada entre estrelas</h1>
+        <p>Você é o piloto encarregado de cumprir três missões em sequência. Neste universo, cada planeta, estrela ou estação é um vértice, e cada rota que conecta esses corpos é uma aresta. Algumas rotas têm direção; todas têm custos de combustível e níveis de risco.</p>
+        <p>Escolha sua nave, encontre caminhos seguros ou econômicos, planeje entregas e explore as conexões do universo para completar sua jornada.</p>
+      </div>
+      <button class="btn-transicao" id="btn-continuar">começar</button>
     </div>
   </section>
 
-  <!-- TELA DE NAVES -->
-  <section id="tela-naves" class="tela">
-    <div class="painel-opcoes">
-      <h1 class="pilula">naves</h1>
-      <div class="cards" id="lista-naves"></div>
-      <button class="btn grande" id="btn-comecar" disabled>começar</button>
+  <!-- SELEÇÃO DE MISSÃO E NAVE -->
+  <section id="tela-selecao" class="tela">
+    <div class="selecao-opcoes">
+      <section class="grupo-selecao" aria-labelledby="titulo-missoes">
+        <h1 class="pilula" id="titulo-missoes">missões</h1>
+        <div class="cards" id="lista-missoes"></div>
+      </section>
+      <section class="grupo-selecao" aria-labelledby="titulo-naves">
+        <h2 class="pilula" id="titulo-naves">naves</h2>
+        <div class="cards" id="lista-naves"></div>
+      </section>
+    </div>
+    <button class="btn grande" id="btn-comecar" disabled>seguir missão</button>
+  </section>
+
+  <!-- TELA DE ENCERRAMENTO -->
+  <section id="tela-final" class="tela">
+    <div class="tela-transicao">
+      <div class="texto-transicao">
+        <h1>Jornada concluída!</h1>
+        <p>Parabéns! Você completou as três missões e concluiu sua jornada estelar. Ao viajar entre planetas e estações, explorou vértices conectados por arestas; comparou riscos e custos para encontrar caminhos, organizou entregas com uma rota eficiente e escapou de um setor em colapso.</p>
+        <p>Esses desafios usam conceitos e algoritmos de grafos, como caminhos mínimos, conexões, ciclos e otimização de rotas. Obrigado por jogar!</p>
+      </div>
+      <button class="btn-transicao" id="btn-final-inicio">voltar para o início</button>
     </div>
   </section>
   
