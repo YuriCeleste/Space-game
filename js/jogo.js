@@ -22,6 +22,26 @@ function mostrar(tela) {
   document.querySelectorAll('.tela').forEach(s => s.classList.toggle('ativa', s.id === tela));
 }
 
+function tocarMusica() {
+  const musica = $('#musica-fundo');
+  if (!musica.paused) return;
+  musica.volume = 0.35;
+  const reproducao = musica.play();
+  if (reproducao) {
+    reproducao.catch(erro => console.error('Não foi possível reproduzir a música de fundo.', erro));
+  }
+}
+
+function tocarSfxBotao() {
+  const sfx = $('#sfx-botoes');
+  sfx.currentTime = 0;
+  sfx.volume = 0.4;
+  const reproducao = sfx.play();
+  if (reproducao) {
+    reproducao.catch(erro => console.error('Não foi possível reproduzir o som do botão.', erro));
+  }
+}
+
 const combMax = () => 40 + 25 * E.nave.c;
 const cargaMax = () => 2 * E.nave.k;
 const custo = e => Math.ceil(e.combustivel * E.nave.fator);
@@ -406,8 +426,10 @@ function desenhar() {
 /* ---------- eventos ---------- */
 document.addEventListener('click', ev => {
   const q = s => ev.target.closest(s);
-  
-  if (q('#btn-iniciar')) mostrar('tela-introducao');
+  const botao = q('button');
+  if (botao && !botao.disabled) tocarSfxBotao();
+
+  if (q('#btn-iniciar')) { tocarMusica(); mostrar('tela-introducao'); }
   else if (q('#btn-continuar')) { montarMenu(); mostrar('tela-selecao'); }
   else if (q('#btn-final-inicio')) {
     E.concluidas = {};
